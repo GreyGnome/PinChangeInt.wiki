@@ -8,9 +8,9 @@ On Linux or MacOS, cd to there. On Windows, your unzip tool may have a location 
 
 Extract the zip file there. On Linux or MacOS: 
 
- <nowiki>
+<nowiki>
 unzip /path/to/pinchangeint-v1.4.zip
- </nowiki>
+</nowiki>
 
 This will install the following files and directories: 
 
