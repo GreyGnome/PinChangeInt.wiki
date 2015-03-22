@@ -11,13 +11,14 @@ Extract the zip file there. On Linux or MacOS:
 
 This will install the following files and directories: 
 
- <nowiki>PinChangeInt/PinChangeInt.h
+<source>PinChangeInt/PinChangeInt.h
 PinChangeInt/keywords.txt
 PinChangeInt/Examples/PinChangeIntExample.pde
 PinChangeInt/Examples/PinChangeIntSpeedTest.pde
 cppfix/cppfix.h
 MemoryFree/MemoryFree.cpp
-MemoryFree/MemoryFree.h</nowiki>
+MemoryFree/MemoryFree.h
+</source>
 
 The cppfix directory is necessary only for Arduino versions prior to 1.0. If you are using Arduino-1.0 or above, you can remove it. 
 
