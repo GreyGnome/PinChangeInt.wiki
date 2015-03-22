@@ -7,9 +7,8 @@ Go to your Arduino's libraries folder. Look in your Arduino IDE for the library 
 On Linux or MacOS, cd to there. On Windows, your unzip tool may have a location where you want to unzip your files. Make sure it is in the Sketchbook location. Also make sure that you recreate full paths, if your zip tool has that option as well. The command line unzip tool will properly create all subdirectories in the zip archive. 
 
 Extract the zip file there. On Linux or MacOS: 
-<nowiki>
-unzip /path/to/pinchangeint-v1.4.zip
-</nowiki>
+ <nowiki>unzip /path/to/pinchangeint-v1.4.zip
+ </nowiki>
 
 This will install the following files and directories: 
 
