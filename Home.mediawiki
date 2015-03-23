@@ -4,7 +4,7 @@
 
 '''I'm considering deprecating this library in favor of a new one that encompasses all interrupt types. Please take my survey at https://www.surveymonkey.com/s/CJVMX3P . Thanks! '''
 
-Latest version: Go to Github.
+Latest version: Here on Github. Get a zipped archive on Bintray: https://bintray.com/greygnome/generic/PinChangeInt/view
 
 The PinChangeInt library implements Pin Change interrupts for the Arduino environment. This library was designed for the Arduino Uno/Duemilanove/Mega 2560/Mega ADK. It will likely work with other ATmega328- or ATmega168-based Arduinos; it has been reported to work just fine on the Nano. It will not work on ARM-based Arduinos, but then, attachInterrupt() is a complete solution there.
 
