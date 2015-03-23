@@ -1,37 +1,55 @@
-Here's how to use the PinChangeInt library in your own programs. I assume you have properly installed the library. See the Installation wiki page for more information. 
+* Introduction
+* Overview
+* The Quick and Dirty Method
+* Reference
+* Public Methods and Variables
+* Optimizations
+* Optimization:MAX_PIN_CHANGE_PINS
+* Optimizations:Memory Utilization and Speed
+* Optimization:NO_PIN_ARDUINO
+* Optimization:NO_PIN_STATE
+* Optimization:DISABLE_PCINT_MULTI_SERVICE
+* More Information
+* Miscellaneous
+* Serial.print() Inside an ISR
+* Use from Another Library
+* Software Interrupts
+* Multiple ISRs on a Pin
+* Examples
+* Overview
 
-In general, I am writing this for version 1.4 and above of the PinChangeInt library, but most things will apply to earlier versions as well. 
-This library has been developed and is supported on the Arduino Uno/Duemilanove only. The author has no other Arduinos. As mentioned in the Introduction on the Project Home page, the Arduino Nano has been confirmed to work with this library. In general I believe that Arduino's based on the ATmega168 or ATmega328 will work. 
-This library will likely not work with the Arduino Mega. It appears that the only port that shares PinChangeInterrupts between the ATmega328 and ATmega2560 is Port B. 
-Introduction
-Overview
-The Quick and Dirty Method
-Reference
-Public Methods and Variables
-Optimizations
-Optimization:MAX_PIN_CHANGE_PINS
-Optimizations:Memory Utilization and Speed
-Optimization:NO_PIN_ARDUINO
-Optimization:NO_PIN_STATE
-Optimization:DISABLE_PCINT_MULTI_SERVICE
-More Information
-Miscellaneous
-Serial.print() Inside an ISR
-Use from Another Library
-Software Interrupts
-Multiple ISRs on a Pin
-Examples
-Overview
-The Quick and Dirty Method
+== Introduction ==
+Here's how to use the PinChangeInt library in your own programs.
+I assume you have properly installed the library. See the Installation wiki page for more information. 
+
+I am writing this for version 1.4 and above of the PinChangeInt library,
+but most things will apply to earlier versions as well. 
+
+This library has been developed and is supported on the Arduino Uno/Duemilanove/Mega2560 only.
+The author has no other Arduinos. As mentioned in the Introduction on the Project Home page,
+the Arduino Nano has been confirmed to work with this library. In general I believe that
+Arduino's based on the ATmega168 or ATmega328 will work.
+
+Sometimes people have trouble getting this library to work, and give up. I see this especially on
+other "-duino"s, that is on Arduino clones. If it doesn't work on your platform I recommend
+you not give up- try the Simple examples which come in the examples directory. Then simply
+document what you've done, open a trouble ticket on the main website and
+let's see if we can't get your platform to work. If you want.
+
+== The Quick and Dirty Method ==
 In your sketch, include: 
-#include <PinChangeInt.h>
+<code>#include <PinChangeInt.h></code>
+
 Create a quick function that the library will call whenever your pin(s) are interrupted: 
+<code>
 uint8_t latest_interrupted_pin;
 uint8_t interrupt_count[20]={0}; // 20 possible arduino pins
 void quicfunc() {
   latest_interrupted_pin=PCintPort::arduinoPin;
   interrupt_count[latest_interrupted_pin]++;
 }
+</code>
+
 Decide if you want to interrupt on RISING, FALLING, or CHANGE of signal. In setup(), attach an interrupt to your pin. Here, we attach to pin 2: 
 PCintPort::attachInterrupt(2, &quicfunc, CHANGE);
 In this case, whenever pin 2 changes, quicfunc() will get called, and variable latest_interrupted_pin will be set to 2. Your loop() can poll latest_interrupted_pin whenever it wants. quicfunc() can be more elaborate, but it should be quick because it is called by an interrupt. 
