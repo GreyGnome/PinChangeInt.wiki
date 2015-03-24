@@ -41,6 +41,7 @@ let's see if we can't get your platform to work. If you want.
 <code>#include <PinChangeInt.h></code>
 
 * Create a quick function that the library will call whenever your pin(s) are interrupted: 
+
  uint8_t latest_interrupted_pin;
  uint8_t interrupt_count[20]={0}; // 20 possible arduino pins
  void quicfunc() {
@@ -52,7 +53,8 @@ let's see if we can't get your platform to work. If you want.
 
  PCintPort::attachInterrupt(2, &quicfunc, CHANGE);
 
-In this case, whenever pin 2 changes, quicfunc() will get called, and variable latest_interrupted_pin will be set to 2. Your loop() can poll latest_interrupted_pin whenever it wants. quicfunc() can be more elaborate, but it should be quick because it is called by an interrupt. 
+In this case, whenever pin 2 changes, <code>quicfunc()</code> will get called, and
+variable <code>latest_interrupted_pin</code> will be set to 2. Your <code>loop()</code> can poll <code>latest_interrupted_pin</code> whenever it wants. <code>quicfunc()</code> can be more elaborate, but it should be quick because it is called by an interrupt. 
 
  setup() {
    pinMode(2, INPUT); digitalWrite(2, HIGH);
@@ -60,93 +62,179 @@ In this case, whenever pin 2 changes, quicfunc() will get called, and variable l
    Serial.begin(115200);
    Serial.println("---------------------------------------");
  }
+ 
+ uint8_t i;
+ loop() {
+  
+   for (i=0; i < 20; i++) {
+     if (interrupt_count[i] != 0) {
+       count=interrupt_count[i];
+       interrupt_count[i]=0;
+       Serial.print("Count for pin ");
+       if (i < 14) {
+         Serial.print("D");
+         Serial.print(i, DEC);
+       } else {
+         Serial.print("AI");
+         Serial.print(i-14, DEC);
+       }
+       Serial.print(" is ");
+       Serial.println(count, DEC);
+     }
+   }
+ }
 
-uint8_t i;
-loop() {
+New, as of version 1.4, is the ability to apply some optimization switches right in your
+sketch. Read over these #defines and decide if any apply to you. You can add them to your
+code ahead of the <code>#include <PinChangeInt.h></code>. 
 
-  for (i=0; i < 20; i++) {
-    if (interrupt_count[i] != 0) {
-      count=interrupt_count[i];
-      interrupt_count[i]=0;
-      Serial.print("Count for pin ");
-      if (i < 14) {
-        Serial.print("D");
-        Serial.print(i, DEC);
-      } else {
-        Serial.print("AI");
-        Serial.print(i-14, DEC);
-      }
-      Serial.print(" is ");
-      Serial.println(count, DEC);
-    }
-  }
-}
-New, as of version 1.4, is the ability to apply some optimization switches right in your sketch. Read over these #defines and decide if any apply to you. You can add them to your code ahead of the #include <PinChangeInt.h>. 
-// You can reduce the memory footprint of this handler by declaring that there will be no pin change interrupts
-// on any one or two of the three ports.  If only a single port remains, the handler will be declared inline
-// reducing the size and latency of the handler.
-// #define NO_PORTB_PINCHANGES // to indicate that port b will not be used for pin change interrupts
-// #define NO_PORTC_PINCHANGES // to indicate that port c will not be used for pin change interrupts
-// #define NO_PORTD_PINCHANGES // to indicate that port d will not be used for pin change interrupts
-// *** New in version 1.5: ********************************
-// You can reduce the code size by 20-50 bytes, and you can speed up the interrupt routine
-// slightly by declaring that you don't care if the static variables PCintPort::pinState and/or
-// PCintPort::arduinoPin are set and made available to your interrupt routine.
-// #define NO_PIN_STATE        // to indicate that you don't need the pinState
-// #define NO_PIN_NUMBER       // to indicate that you don't need the arduinoPin
-// *********************************************************
-// if there is only one PCInt vector in use the code can be inlined
-// reducing latency and code size
-// define DISABLE_PCINT_MULTI_SERVICE below to limit the handler to servicing a single interrupt per invocation.
-// #define       DISABLE_PCINT_MULTI_SERVICE
-How to decide if that applies to you? Read over the Logic page, the ATmega328p Pins and Ports section. Now review your desired pin connections, and correlate your pins with the ATmega328p ports. If you are not using a particular port, #define NO_PORTx_PINCHANGES for that port "x". For example, 
-#define NO_PORTC_PINCHANGES
-Remember: When you define that a port has no pin changes, you can not attach an interrupt to that port. Attempting to do so will make things a little... weird... 
-Next, ENJOY! your Arduino and its Pin Change interrupts. 
-Reference
-Public Methods and Variables
-void attachInterrupt(uint8_t pin, void *userFunc, int mode)
-Attaches an interrupt to the given pin. The interrupt will call the function userFunc, based on the mode. The arguments are: 
-pin - The pin on the Arduino that you want to attach an interrupt to. 
-userFunc - A user-defined function that the interrupt routine will call. 
-mode - The interrupt will trigger based on mode, which can be one of RISING, FALLING, or CHANGE 
-Pin Change Interrupts in truth trigger on CHANGE. Whether it was RISING or FALLING is determined by the Interrupt handler- that is, in software. This has some consequences to the interrupt code: You may choose to trigger on FALLING, and the interrupt will take place when the level transitions to LOW, but for a fast-changing signal it is possible to read a HIGH level on the pin. This is because the state of the pin is checked inside the handler- at a couple of microseconds after the interrupt. In such a case, your interrupt handler may not run. See the pinState variable below for more discussion. 
-void detachInterrupt(uint8_t pin)
+ // You can reduce the memory footprint of this handler by declaring that there
+ // will be no pin change interrupts on any one or two of the three ports.  If
+ // only a single port remains, the handler will be declared inline
+ // reducing the size and latency of the handler.
+ // #define NO_PORTB_PINCHANGES // to indicate that port b will not be used for pin change interrupts
+ // #define NO_PORTC_PINCHANGES // to indicate that port c will not be used for pin change interrupts
+ // #define NO_PORTD_PINCHANGES // to indicate that port d will not be used for pin change interrupts
+ // *** New in version 1.5: ********************************
+ // You can reduce the code size by 20-50 bytes, and you can speed up the interrupt routine
+ // slightly by declaring that you don't care if the static variables PCintPort::pinState and/or
+ // PCintPort::arduinoPin are set and made available to your interrupt routine.
+ // #define NO_PIN_STATE        // to indicate that you don't need the pinState
+ // #define NO_PIN_NUMBER       // to indicate that you don't need the arduinoPin
+ // *********************************************************
+ // if there is only one PCInt vector in use the code can be inlined
+ // reducing latency and code size
+ // define DISABLE_PCINT_MULTI_SERVICE below to limit the handler to servicing a single interrupt per invocation.
+ // #define       DISABLE_PCINT_MULTI_SERVICE
+
+How to decide if that applies to you? Read over the Logic page, the ''ATmega328p Pins and
+Ports'' section. Now review your desired pin connections, and correlate your pins with the
+ATmega328p ports. If you are not using a particular port,
+<code>#define NO_PORTx_PINCHANGES</code> for that port "x". For example, 
+
+ #define NO_PORTC_PINCHANGES
+
+Remember: When you define that a port has no pin changes, you can not attach an interrupt
+to that port. Attempting to do so will make things a little... weird... 
+
+Next, '''ENJOY!''' your Arduino and its Pin Change interrupts. 
+
+== Reference ==
+=== Public Methods and Variables ===
+
+ void attachInterrupt(uint8_t pin, void *userFunc, int mode)
+
+Attaches an interrupt to the given pin. The interrupt will call the function
+<code>userFunc</code>, based on the mode. The arguments are: 
+
+* pin - The pin on the Arduino that you want to attach an interrupt to. 
+* userFunc - A user-defined function that the interrupt routine will call. 
+* mode - The interrupt will trigger based on mode, which can be one of RISING, FALLING, or CHANGE 
+
+Pin Change Interrupts in truth trigger on CHANGE. Whether it was RISING or
+FALLING is determined by the Interrupt handler- that is, in software. This
+has some consequences to the interrupt code: You may choose to trigger on FALLING,
+and the interrupt will take place when the level transitions to LOW, but for a
+fast-changing signal it is possible to read a HIGH level on the pin. This is because
+the state of the pin is checked inside the handler- at a couple of microseconds after
+the interrupt. In such a case, your interrupt handler may not run. See the pinState
+variable below for more discussion. 
+
+ void detachInterrupt(uint8_t pin)
+
 Stops interrupting on the given pin. 
-static uint8_t arduinoPin
-This variable is assigned the value of the latest pin that caused an interrupt. This pin will be correct for the current run of the userFunc. Once userFunc has exited, another interrupt is free to update this variable, so expect it to change. 
-static uint8_t pinState
-This variable is assigned the state of the latest pin that caused an interrupt. Its value will be either HIGH or LOW (defined as 1 and 0, respectively, in the Arduino.h include file). Its value is checked at some time (estimated at around 4 microseconds) after the actual interrupt (see next paragraph). The state will be correct for the current run of the userFunc. Once userFunc has exited, another interrupt is free to update this variable, so expect it to change. 
-If you are using this library to interrupt on fast-changing events, including switches (which may bounce), you must realize that this checking of the pin's state is not immediate. Pin Change Interrupts only trigger on change to either level (HIGH or LOW). Therefore, we must determine by querying the pin what its level is. But this can only take place at some time after the interrupt. 
-How much time? There are at least 11 push instructions that the compiler generates, which store the status of CPU registers on the stack. Each one takes 2 clock cycles. There are 4 clock cycles that the CPU consumes to enter the interrupt. There are various and sundry other instructions that run which are generated by the compiler, prior to us being able to query the pin's state. If we estimate 32 instructions of 2 clock cycles (average) each, that's 64 clock cycles. At 16 MHz, each cycle is 62.5 nanoseconds, so 64 * 62.5 == 4 microseconds, more or less. 
-Note: The External Interrupts, by contrast, can be set to trigger on low level, on change to either level (HIGH or LOW), by change to HIGH, or by change to LOW- and these triggers are set by the hardware. So if you set an External Interrupt to trigger on a transition to LOW, then you know immediately afterward that the current logic level of the pin is LOW. External Interrupts are not used by this library- you can use the Arduino's attachInterrupt function for those. 
+
+ static uint8_t arduinoPin
+
+This variable is assigned the value of the latest pin that caused an interrupt. This
+pin will be correct for the current run of the <code>userFunc()</code>. Once
+<code>userFunc</code> has exited, another interrupt is free to update this variable,
+so expect it to change.
+
+ static uint8_t pinState
+
+This variable is assigned the state of the latest pin that caused an interrupt.
+Its value will be either HIGH or LOW (defined as 1 and 0, respectively, in the
+<code>Arduino.h</code> include file). Its value is checked at some time (estimated
+at around 4 microseconds) after the actual interrupt (see next paragraph). The
+state will be correct for the current run of the <code>userFunc</code>. Once
+<code>userFunc</code> has exited, another interrupt is free to update this variable,
+so expect it to change. 
+
+If you are using this library to interrupt on fast-changing events, including
+switches (which may bounce), you must realize that this checking of the pin's
+state is not immediate. Pin Change Interrupts only trigger on change to either
+level (HIGH or LOW). Therefore, we must determine by querying the pin what its
+level is. But this can only take place at some time after the interrupt. 
+
+How much time? There are at least 11 push instructions that the compiler generates,
+which store the status of CPU registers on the stack. Each one takes 2 clock cycles.
+There are 4 clock cycles that the CPU consumes to enter the interrupt. There are
+various and sundry other instructions that run which are generated by the compiler,
+prior to us being able to query the pin's state. If we estimate 32 instructions of
+2 clock cycles (average) each, that's 64 clock cycles. At 16 MHz, each cycle is
+62.5 nanoseconds, so 64 * 62.5 == 4 microseconds, more or less. 
+
+Note: The External Interrupts, by contrast, can be set to trigger on low level, on
+change to either level (HIGH or LOW), by change to HIGH, or by change to LOW- and
+these triggers are set by the hardware. So if you set an External Interrupt to
+trigger on a transition to LOW, then you know immediately afterward that the current
+logic level of the pin is LOW. External Interrupts are not used by this library-
+you can use the Arduino's <code>attachInterrupt()</code> function for those. 
+
 static uint8_t pinmode
-Only available if you #define PINMODE in your sketch. This variable will be set to the mode of the interrupting pin; ie, one of CHANGE, RISING, or FALLING. This was created for testing purposes (after all, it is you who set the mode of the pin), but since it's available I will document it. 
-PinChangeInt Optimizations
-There are a small number of parameters that the programmer can modify to limit the amount of memory the library uses and perhaps speed it up a bit. 
-For modern versions of PinChangeInt- 1.4 and above- insert these parameters ahead of the #include PinChangeInt.h, right at the top of your sketch. 
-For PinChangeInt versions prior to 1.4, these parameters must be set in the PinChangeIntConfig.h file which comes with the package. They will have no effect if set anywhere else, including your sketch. Trust me on this one: You must go to the libraries directory, and edit this config file itself for it to be of use. 
-Optimization:MAX_PIN_CHANGE_PINS
+
+Only available if you <code>#define PINMODE</code> in your sketch. This variable will
+be set to the mode of the interrupting pin; ie, one of CHANGE, RISING, or FALLING.
+This was created for testing purposes (after all, it is you who set the mode of the
+pin), but since it's available I will document it. 
+
+== PinChangeInt Optimizations ==
+
+There are a small number of parameters that the programmer can modify to limit the
+amount of memory the library uses and perhaps speed it up a bit. 
+
+For modern versions of PinChangeInt- 1.4 and above- insert these parameters ahead
+of the <code>#include PinChangeInt.h</code>, right at the top of your sketch. 
+
+For PinChangeInt versions prior to 1.4, these parameters must be set in the
+<code>PinChangeIntConfig.h</code> file which comes with the package. They will have
+no effect if set anywhere else, including your sketch. Trust me on this one:
+You must go to the libraries directory, and edit this config file itself for it to be of use. 
+
+ Optimization:MAX_PIN_CHANGE_PINS
+
 *Obsolete* Limit on the Number of Pins
 In versions prior to and including 1.2 of the library, the variable MAX_PIN_CHANGE_PINS was used to limit memory usage. As of version 1.3 this variable is no longer used, as pins are added dynamically. You must modify this macro in the PinChangeIntConfig.h file. 
-Optimizations:Memory Utilization and Speed
+
+ Optimizations:Memory Utilization and Speed
+
 There are 3 #define's that control how many interrupt vectors are enabled. In version 1.4 and later of the library you add this macro to your sketch. In version 1.3 and earlier of the library you must modify these macros in the PinChangeIntConfig.h file. 
-//#define       NO_PORTB_PINCHANGES
-//#define       NO_PORTC_PINCHANGES
-//#define       NO_PORTD_PINCHANGES
+
+ //#define       NO_PORTB_PINCHANGES
+ //#define       NO_PORTC_PINCHANGES
+ //#define       NO_PORTD_PINCHANGES
+
 The corresponding code looks like this: 
-#ifndef NO_PORTB_PINCHANGES
-ISR(PCINT0_vect) {
-    PCintPort::pcIntPorts[0].PCint();
-}
-#endif
+
+ #ifndef NO_PORTB_PINCHANGES
+ ISR(PCINT0_vect) {
+     PCintPort::pcIntPorts[0].PCint();
+ }
+ #endif
+
 So if you know, for example, that you have only pins on PORTB, you can uncomment the lines as follows: 
-//#define       NO_PORTB_PINCHANGES
-#define       NO_PORTC_PINCHANGES
-#define       NO_PORTD_PINCHANGES
+
+ //#define       NO_PORTB_PINCHANGES
+ #define       NO_PORTC_PINCHANGES
+ #define       NO_PORTD_PINCHANGES
+
 This will not set up the corresponding interrupt vectors and (because only 1 PORT remains in use) it will inline the single remaining interrupt routine. I have measured the effect on interrupt routine speed; see the Speed wiki page here. 
+
 Remember: Once you define that a port has no pin changes on it, make sure you do not attach any interrupts to pins on that port! There is precious little error checking in this code. 
-Optimization:NO_PIN_ARDUINO
+
+ Optimization:NO_PIN_ARDUINO
+
 New in version 1.5 
 Upon interrupt, the PCintPort::PCint() function is called for that Port. Within that function, we call the user function that has been assigned by you the programmer. Here is the section of code (abbreviated for clarity): 
       PCintPort::pinState=curr & changedPins ? HIGH : LOW; // version 1.5
