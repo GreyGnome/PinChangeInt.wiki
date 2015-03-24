@@ -312,14 +312,14 @@ from that sketch. This example was not tested and is presented here as a guide o
 close. I have a daughter so I'll test it eventually but for now it's family first :-). 
 
  #include PinChangeInt.h
- uint8_t qf0;
+ volatile uint8_t qf0;
  void quicfunc() {
    qf0=TCNT0;
  }
  
  #define PTEST 2
- volatile uint8_t *pinT_OPort;
- uint8_t pinT_Mask, not_pinT_Mask;
+ volatile uint8_t *pinTest_OutPort;
+ uint8_t pinTest_Mask, not_pinTest_Mask;
  volatile uint8_t pintest, pinIntLow, pinIntHigh;
  void setup()
  {
@@ -328,9 +328,9 @@ close. I have a daughter so I'll test it eventually but for now it's family firs
    // *****************************************************************************
    // set up ports for output ************ 
    // *****************************************************************************
-   pinT_OPort=portOutputRegister(digitalPinToPort(PTEST)); // output port
-   pinT_Mask=digitalPinToBitMask(PTEST);                   // mask
-   not_pinT_Mask=pinT_Mask^0xFF;                           // not-mask
+   pinTest_OutPort=portOutputRegister(digitalPinToPort(PTEST)); // output port
+   pinTest_Mask=digitalPinToBitMask(PTEST);                   // mask
+   not_pinTest_Mask=pinTest_Mask^0xFF;                           // not-mask
    PCintPort::attachInterrupt(PTEST, &quicfunc, CHANGE);   // C technique; v1.3 or earlier
  } // end setup()
  
@@ -338,9 +338,9 @@ close. I have a daughter so I'll test it eventually but for now it's family firs
  unsigned long milliStart, milliEnd, elapsed;
  void loop() {
    k=0;
-   *pinT_OPort|=pinT_Mask;        // PTEST to 1
+   *pinTest_OutPort|=pinTest_Mask;        // PTEST to 1
    Serial.print("TEST: "); Serial.print(TEST, DEC); Serial.print(" ");
-   Serial.print("test pin mask: "); Serial.print(pinT_Mask, HEX);
+   Serial.print("test pin mask: "); Serial.print(pinTest_Mask, HEX);
    Serial.print(" interrupted pin: ");
    Serial.print(PTEST, DEC);
    delay(2000);
@@ -349,8 +349,8 @@ close. I have a daughter so I'll test it eventually but for now it's family firs
    while (k < 10) {
      i=0;
      while (i < 10000) {
-       *pinT_OPort&=not_pinT_Mask;    // pintest to 0 ****************************** 16.8 us
-       *pinT_OPort|=pinT_Mask;        // pintest to 1 ****************************** ...to get here
+       *pinTest_OutPort&=not_pinTest_Mask;    // pintest to 0 ******************************
+       *pinTest_OutPort|=pinTest_Mask;        // pintest to 1 ******************************
        i++;
      }
      k++;
@@ -363,7 +363,10 @@ close. I have a daughter so I'll test it eventually but for now it's family firs
  }
 
 === Multiple ISRs on a Pin ===
-It is possible to attach more than one interrupt subroutine to a particular pin, however this is not a supported feature.
+In short: Don't do it!
+
+It is possible to appear to attach more than one interrupt subroutine to a particular pin, however
+this is not a supported feature. The second function attached should be the one that is applied.
 I mention this so that you can beware of any odd behavior in your code. 
 
 The sets of pins attached to a port are simply a linked list. Here is some code from addPin(), which is called by attachInterrupt(): 
