@@ -62,10 +62,10 @@ variable <code>latest_interrupted_pin</code> will be set to 2. Your <code>loop()
    Serial.begin(115200);
    Serial.println("---------------------------------------");
  }
- 
+  
  uint8_t i;
  loop() {
-  
+   
    for (i=0; i < 20; i++) {
      if (interrupt_count[i] != 0) {
        count=interrupt_count[i];
