@@ -167,6 +167,9 @@ to that port. Attempting to do so will make things a little... weird...
 
 === Public Methods and Variables ===
 
+==== attachInterrupt() ====
+
+ Usage:
  void attachInterrupt(uint8_t pin, void *userFunc, int mode)
 
 Attaches an interrupt to the given pin. The interrupt will call the function
@@ -185,9 +188,16 @@ the state of the pin is checked inside the handler- at a couple of microseconds 
 the interrupt. In such a case, your interrupt handler may not run. See the pinState
 variable below for more discussion. 
 
+==== detachInterrupt() ====
+
+ Usage:
  void detachInterrupt(uint8_t pin)
 
 Stops interrupting on the given pin. 
+
+==== arduinoPin ====
+
+Declared as:
 
  static uint8_t arduinoPin
 
@@ -195,6 +205,10 @@ This variable is assigned the value of the latest pin that caused an interrupt. 
 pin will be correct for the current run of the <code>userFunc()</code>. Once
 <code>userFunc</code> has exited, another interrupt is free to update this variable,
 so expect it to change.
+
+==== pinState ====
+
+Declared as:
 
  static uint8_t pinState
 
@@ -227,7 +241,11 @@ trigger on a transition to LOW, then you know immediately afterward that the cur
 logic level of the pin is LOW. External Interrupts are not used by this library-
 you can use the Arduino's <code>attachInterrupt()</code> function for those. 
 
-static uint8_t pinmode
+==== pinmode ====
+
+Declared as:
+
+ static uint8_t pinmode
 
 Only available if you <code>#define PINMODE</code> in your sketch. This variable will
 be set to the mode of the interrupting pin; ie, one of CHANGE, RISING, or FALLING.
@@ -248,8 +266,9 @@ no effect if set anywhere else, including your sketch. Trust me on this one:
 You must go to the libraries directory, and edit this config file itself for it to be of use. 
 
 === Optimization:MAX_PIN_CHANGE_PINS ===
+''Obsolete''
 
-*Obsolete* Limit on the Number of Pins
+Limit on the Number of Pins
 
 In versions prior to and including 1.2 of the library, the variable MAX_PIN_CHANGE_PINS was used to limit memory usage. As of version 1.3 this variable is no longer used, as pins are added dynamically. You must modify this macro in the PinChangeIntConfig.h file. 
 
@@ -283,7 +302,7 @@ Remember: Once you define that a port has no pin changes on it, make sure you do
 
 New in version 1.5 
 
-Upon interrupt, the PCintPort::PCint() function is called for that Port. Within that function, we call the user function that has been assigned by you the programmer. Here is the section of code (abbreviated for clarity): 
+Upon interrupt, the <code>PCintPort::PCint()</code> function is called for that Port. Within that function, we call the user function that has been assigned by you the programmer. Here is the section of code (abbreviated for clarity): 
 
       PCintPort::pinState=curr & changedPins ? HIGH : LOW; // version 1.5
       PCintPort::arduinoPin=p->arduinoPin;
