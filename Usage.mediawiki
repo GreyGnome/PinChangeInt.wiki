@@ -36,16 +36,57 @@ you not give up- try the Simple examples which come in the examples directory. T
 document what you've done, open a trouble ticket on the main website and
 let's see if we can't get your platform to work. If you want.
 
-== The Quick and Dirty Method ==
+== Easy Button / For the Beginner ==
+
+=== Howto ===
+To attach an interrupt to your Arduino Pin, calling your function "userFunc", and acting on
+the "mode", which is a change in the pin's state; either RISING or FALLING or CHANGE:
+
+At the top of your sketch, include: 
+
+       #include <PinChangeInt.h></code>
+
+Create a function that you want to run when your sketch is interrupted. Do not put any 
+Serial.print() statements in your function. It also must not return any values and it
+cannot take any arguments (that is, its definition has to look like this:
+
+       void userFunc() {
+         ...your code here...
+       }
+
+In <code>setup()</code>, include:
+
+       attachPinChangeInterrupt(pin,userFunc,mode)
+
+That's it. Everything else is details.
+
+If you need to exchange information to/from the interrupt, you can use global volatile variables.
+See the sketches in the example directory for more information.
+
+Later in your sketch you can detach the interrupt:
+
+       detachPinChangeInterrupt(pin)
+
+You can reattach the same function or attach a different one.
+
+If you want to see what the *last* pin that triggered an interrupt was, you can get it this way:
+
+       getInterruptedPin()
+
+Note: If you have multiple pins that are triggering interrupts and they are sufficiently fast,
+you will not be able to find all the pins that interrupted.
+
+=== More Details ===
+
 * In your sketch, include: 
+
 <code>#include <PinChangeInt.h></code>
 
 * Create a quick function that the library will call whenever your pin(s) are interrupted: 
 
- uint8_t latest_interrupted_pin;
- uint8_t interrupt_count[20]={0}; // 20 possible arduino pins
+ volatile uint8_t interrupt_count[20]={0}; // 20 possible arduino pins on ATmega328 processors
  void quicfunc() {
-   latest_interrupted_pin=PCintPort::arduinoPin;
+   latest_interrupted_pin=getInterruptedPin();
    interrupt_count[latest_interrupted_pin]++;
  }
 
@@ -84,6 +125,8 @@ variable <code>latest_interrupted_pin</code> will be set to 2. Your <code>loop()
    }
  }
 
+=== Even more Details ===
+
 New, as of version 1.4, is the ability to apply some optimization switches right in your
 sketch. Read over these #defines and decide if any apply to you. You can add them to your
 code ahead of the <code>#include <PinChangeInt.h></code>. 
@@ -117,9 +160,11 @@ ATmega328p ports. If you are not using a particular port,
 Remember: When you define that a port has no pin changes, you can not attach an interrupt
 to that port. Attempting to do so will make things a little... weird... 
 
-Next, '''ENJOY!''' your Arduino and its Pin Change interrupts. 
+=== Last Step ===
+'''ENJOY!''' your Arduino and its Pin Change interrupts!
 
 == Reference ==
+
 === Public Methods and Variables ===
 
  void attachInterrupt(uint8_t pin, void *userFunc, int mode)
