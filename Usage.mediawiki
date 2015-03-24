@@ -37,10 +37,10 @@ document what you've done, open a trouble ticket on the main website and
 let's see if we can't get your platform to work. If you want.
 
 == The Quick and Dirty Method ==
-In your sketch, include: 
+* In your sketch, include: 
 <code>#include <PinChangeInt.h></code>
 
-Create a quick function that the library will call whenever your pin(s) are interrupted: 
+* Create a quick function that the library will call whenever your pin(s) are interrupted: 
  uint8_t latest_interrupted_pin;
  uint8_t interrupt_count[20]={0}; // 20 possible arduino pins
  void quicfunc() {
@@ -48,15 +48,18 @@ Create a quick function that the library will call whenever your pin(s) are inte
    interrupt_count[latest_interrupted_pin]++;
  }
 
-Decide if you want to interrupt on RISING, FALLING, or CHANGE of signal. In setup(), attach an interrupt to your pin. Here, we attach to pin 2: 
-PCintPort::attachInterrupt(2, &quicfunc, CHANGE);
+* Decide if you want to interrupt on RISING, FALLING, or CHANGE of signal. In setup(), attach an interrupt to your pin. Here, we attach to pin 2: 
+
+ PCintPort::attachInterrupt(2, &quicfunc, CHANGE);
+
 In this case, whenever pin 2 changes, quicfunc() will get called, and variable latest_interrupted_pin will be set to 2. Your loop() can poll latest_interrupted_pin whenever it wants. quicfunc() can be more elaborate, but it should be quick because it is called by an interrupt. 
-setup() {
-  pinMode(2, INPUT); digitalWrite(2, HIGH);
-  PCintPort::attachInterrupt(2, &quicfunc, CHANGE);
-  Serial.begin(115200);
-  Serial.println("---------------------------------------");
-}
+
+ setup() {
+   pinMode(2, INPUT); digitalWrite(2, HIGH);
+   PCintPort::attachInterrupt(2, &quicfunc, CHANGE);
+   Serial.begin(115200);
+   Serial.println("---------------------------------------");
+ }
 
 uint8_t i;
 loop() {
