@@ -44,7 +44,7 @@ the "mode", which is a change in the pin's state; either RISING or FALLING or CH
 
 At the top of your sketch, include: 
 
-       #include <PinChangeInt.h></code>
+       #include <PinChangeInt.h>
 
 Create a function that you want to run when your sketch is interrupted. Do not put any 
 Serial.print() statements in your function. It also must not return any values and it
